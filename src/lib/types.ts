@@ -108,3 +108,33 @@ export interface TodayItem {
 }
 
 export interface PetStatus { checkedInToday: boolean; streak: number }
+// Week 9: SOS and safety
+export interface TrustedContact {
+  id: string;
+  name: string;
+  phone: string;
+  relationship: string;
+}
+
+export interface SafetyConfig {
+  shareLocationOnSos: boolean;
+  emergencyNumber: string;
+}
+
+export interface PatientSafety extends SafetyConfig {
+  contacts: TrustedContact[];
+}
+
+export interface SosEvent {
+  id: string;
+  type: "help" | "emergency";
+  status: "active" | "acknowledged" | "cancelled" | "resolved";
+  locationStatus: "off" | "shared" | "denied" | "unavailable";
+  location: { lat: number; lng: number; accuracy: number | null } | null;
+  createdAt: string;
+  acknowledgedBy: string | null;
+  acknowledgedAt: string | null;
+  cancelledAt: string | null;
+  resolvedAt: string | null;
+  notifiedCount: number;
+}

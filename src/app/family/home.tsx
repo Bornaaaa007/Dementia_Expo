@@ -237,6 +237,12 @@ export default function FamilyHome() {
                   small variant="secondary"
                   onPress={() => router.push({ pathname: "/family/schedules", params: { patientId: selected.id } })}
                 />
+                 <Button
+                  title="🚨 Safety"
+                  small
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: "/family/safety", params: { patientId: selected.id } })}
+                />
               </View>
             </Card>
 

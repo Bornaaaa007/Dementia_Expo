@@ -84,6 +84,10 @@ export default function PatientHome() {
       <NavButton label="🎵  My music"  route="/patient/jukebox" />
       <NavButton label="📷  My photos" route="/patient/gallery" />
 
+      <TouchableOpacity style={styles.sosButton} onPress={() => router.push("/patient/sos")} accessibilityRole="button" accessibilityLabel="I need help">
+        <Text style={styles.sosButtonText}>🆘 I need help</Text>
+      </TouchableOpacity>
+
       <TouchableOpacity onPress={() => { setFaceSession(null); router.replace("/patient/login"); }}>
         <Text style={styles.lock}>Lock screen</Text>
       </TouchableOpacity>
@@ -128,5 +132,19 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   navButtonText: { fontSize: 26, fontWeight: "800", color: "#fff" },
+    sosButton: {
+    marginTop: 32,
+    backgroundColor: "#C62828",
+    borderRadius: 20,
+    minHeight: 84,
+    paddingHorizontal: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sosButtonText: {
+    fontSize: 30,
+    fontWeight: "800",
+    color: "#fff",
+  },
   lock: { marginTop: 40, fontSize: 14, color: "#583722", opacity: 0.6 },
 });
