@@ -1,14 +1,15 @@
 import { api, ApiError } from "@/lib/api";
 import { clearDevice, getFaceSession, loadDevice, setFaceSession } from "@/lib/patientDevice";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 function getTimeInfo(hour: number) {
-  if (hour >= 5 && hour < 11)  return { greeting: "Good Morning",   icon: "🌅", label: "Morning" };
-  if (hour >= 11 && hour < 17) return { greeting: "Good Afternoon", icon: "☀️", label: "Daytime" };
-  if (hour >= 17 && hour < 20) return { greeting: "Good Evening",   icon: "🌇", label: "Evening" };
-  return                               { greeting: "Good Night",     icon: "🌙", label: "Night" };
+  if (hour >= 5 && hour < 11)  return { greeting: "Good Morning",   icon: "🌅", label: "Morning", tint: "#FFF1CC" };
+  if (hour >= 11 && hour < 17) return { greeting: "Good Afternoon", icon: "☀️", label: "Daytime", tint: "#FFF8DC" };
+  if (hour >= 17 && hour < 20) return { greeting: "Good Evening",   icon: "🌇", label: "Evening", tint: "#FFE0CC" };
+  return                               { greeting: "Good Night",     icon: "🌙", label: "Night",   tint: "#DCE3F5" };
 }
 
 const dayNames   = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -45,7 +46,7 @@ export default function PatientHome() {
   }, []);
 
   const hour = now.getHours();
-  const { greeting, icon, label } = getTimeInfo(hour);
+  const { greeting, icon, label, tint } = getTimeInfo(hour);
   const dayName   = dayNames[now.getDay()];
   const monthName = monthNames[now.getMonth()];
   const dateNum   = now.getDate();
@@ -56,95 +57,153 @@ export default function PatientHome() {
   const ampm = hour >= 12 ? "PM" : "AM";
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={styles.greeting}>{name ? `${greeting}, ${name}` : greeting}</Text>
-      <Text style={styles.periodLabel}>It's {label.toLowerCase()}</Text>
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* ── Greeting, time and date ───────────────────────────── */}
+        <View style={[styles.hero, { backgroundColor: tint }]}>
+          <View style={styles.iconCircle}>
+            <Text style={styles.icon}>{icon}</Text>
+          </View>
+          <Text style={styles.greeting}>{name ? `${greeting},` : greeting}</Text>
+          {name ? <Text style={styles.name}>{name}</Text> : null}
+          <Text style={styles.periodLabel}>It's {label.toLowerCase()}</Text>
 
-      <View style={styles.timeBox}>
-        <Text style={styles.time}>
-          {displayHour}:{displayMinute} <Text style={styles.ampm}>{ampm}</Text>
-        </Text>
+          <View style={styles.timeBox}>
+            <Text style={styles.time}>
+              {displayHour}:{displayMinute} <Text style={styles.ampm}>{ampm}</Text>
+            </Text>
+          </View>
+
+          <Text style={styles.dayName}>{dayName}</Text>
+          <Text style={styles.fullDate}>{monthName} {dateNum}, {year}</Text>
+        </View>
+
+        {/* ── Buttons ───────────────────────────────────────────── */}
+        <Section title="Today">
+          <NavButton icon="💊" label="Today's medicine" route="/patient/today" color="#2E6F5E" />
+          <NavButton icon="🐶" label="Say hello to Buddy" route="/patient/checkin" color="#B26A00" />
+        </Section>
+
+        <Section title="People you love">
+          <NavButton icon="👪" label="People who love you" route="/patient/memories" />
+          <NavButton icon="✉️" label="Messages from family" route="/patient/messages" />
+          <NavButton icon="💌" label="Kind notes" route="/patient/jar" />
+        </Section>
+
+        <Section title="Things to enjoy">
+          <NavButton icon="✨" label="Daily joy" route="/patient/joy" color="#7B3F8C" />
+          <NavButton icon="🎵" label="My music" route="/patient/jukebox" />
+          <NavButton icon="📷" label="My photos" route="/patient/gallery" />
+        </Section>
+
+        <TouchableOpacity
+          style={styles.lockButton}
+          onPress={() => { setFaceSession(null); router.replace("/patient/login"); }}
+          accessibilityRole="button"
+        >
+          <Text style={styles.lock}>Lock screen</Text>
+        </TouchableOpacity>
+      </ScrollView>
+
+      {/* ── SOS: always visible at the bottom ───────────────────── */}
+      <View style={styles.sosBar}>
+        <TouchableOpacity
+          style={styles.sosButton}
+          onPress={() => router.push("/patient/sos")}
+          accessibilityRole="button"
+          accessibilityLabel="I need help"
+        >
+          <Text style={styles.sosButtonText}>🆘  I need help</Text>
+        </TouchableOpacity>
       </View>
-
-      <View style={styles.dateBox}>
-        <Text style={styles.dayName}>{dayName}</Text>
-        <Text style={styles.fullDate}>{monthName} {dateNum}, {year}</Text>
-      </View>
-            {/* ── Week 8 buttons ────────────────────────────────────── */}
-      <NavButton label="💊  Today's medicine" route="/patient/today" color="#2E6F5E" />
-      <NavButton label="🐶  Say hello to Buddy" route="/patient/checkin" color="#B26A00" />
-      {/* ── Week 1–6 buttons ──────────────────────────────────── */}
-      <NavButton label="People who love you" route="/patient/memories" />
-      <NavButton label="Messages from family" route="/patient/messages" />
-      <NavButton label="Kind notes" route="/patient/jar" />
-
-      {/* ── Week 7 buttons ────────────────────────────────────── */}
-      <NavButton label="✨  Daily joy" route="/patient/joy" color="#7B3F8C" />
-      <NavButton label="🎵  My music"  route="/patient/jukebox" />
-      <NavButton label="📷  My photos" route="/patient/gallery" />
-
-      <TouchableOpacity style={styles.sosButton} onPress={() => router.push("/patient/sos")} accessibilityRole="button" accessibilityLabel="I need help">
-        <Text style={styles.sosButtonText}>🆘 I need help</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity onPress={() => { setFaceSession(null); router.replace("/patient/login"); }}>
-        <Text style={styles.lock}>Lock screen</Text>
-      </TouchableOpacity>
-    </ScrollView>
+    </SafeAreaView>
   );
 }
 
-function NavButton({ label, route, color }: { label: string; route: string; color?: string }) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+function NavButton({ icon, label, route, color }: { icon: string; label: string; route: string; color?: string }) {
   const router = useRouter();
   return (
     <TouchableOpacity
       style={[styles.navButton, color ? { backgroundColor: color } : null]}
       onPress={() => router.push(route as any)}
       accessibilityRole="button"
+      accessibilityLabel={label}
     >
+      <View style={styles.navIcon}>
+        <Text style={styles.navIconText}>{icon}</Text>
+      </View>
       <Text style={styles.navButtonText}>{label}</Text>
+      <Text style={styles.chevron}>›</Text>
     </TouchableOpacity>
   );
 }
 
+const BROWN = "#583722";
+
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1, alignItems: "center", justifyContent: "center",
-    backgroundColor: "#BDD7DE", padding: 24,
+  screen: { flex: 1, backgroundColor: "#BDD7DE" },
+  content: { padding: 20, paddingBottom: 16, gap: 8 },
+
+  hero: {
+    borderRadius: 32, padding: 24, alignItems: "center",
+    borderWidth: 2, borderColor: BROWN,
   },
-  icon:        { fontSize: 90, marginBottom: 10 },
-  greeting:    { fontSize: 34, fontWeight: "800", color: "#583722", marginBottom: 4, textAlign: "center" },
-  periodLabel: { fontSize: 18, color: "#583722", opacity: 0.75, marginBottom: 30 },
+  iconCircle: {
+    width: 120, height: 120, borderRadius: 60, backgroundColor: "#FFFFFF",
+    alignItems: "center", justifyContent: "center", marginBottom: 12,
+    borderWidth: 2, borderColor: BROWN,
+  },
+  icon: { fontSize: 66 },
+  greeting: { fontSize: 30, fontWeight: "700", color: BROWN, textAlign: "center" },
+  name: { fontSize: 40, fontWeight: "800", color: BROWN, textAlign: "center", marginTop: 2 },
+  periodLabel: { fontSize: 20, color: BROWN, opacity: 0.8, marginTop: 4, marginBottom: 18 },
+
   timeBox: {
-    backgroundColor: "#FFFFFF", borderRadius: 24, paddingVertical: 22,
-    paddingHorizontal: 40, marginBottom: 24, borderWidth: 2, borderColor: "#583722",
+    backgroundColor: "#FFFFFF", borderRadius: 24, paddingVertical: 18, paddingHorizontal: 32,
+    marginBottom: 16, borderWidth: 2, borderColor: BROWN,
   },
-  time:     { fontSize: 64, fontWeight: "800", color: "#583722" },
-  ampm:     { fontSize: 26, fontWeight: "700" },
-  dateBox:  { alignItems: "center" },
-  dayName:  { fontSize: 26, fontWeight: "700", color: "#583722", marginBottom: 2 },
-  fullDate: { fontSize: 20, color: "#583722", opacity: 0.85 },
+  time: { fontSize: 64, fontWeight: "800", color: BROWN, textAlign: "center" },
+  ampm: { fontSize: 26, fontWeight: "700" },
+
+  dayName: { fontSize: 30, fontWeight: "800", color: BROWN },
+  fullDate: { fontSize: 22, color: BROWN, marginTop: 2 },
+
+  section: { marginTop: 22, gap: 12 },
+  sectionTitle: { fontSize: 24, fontWeight: "800", color: BROWN, marginLeft: 4 },
 
   navButton: {
-    marginTop: 16, backgroundColor: "#51121A", borderRadius: 20,
-    minHeight: 76, paddingHorizontal: 28, alignItems: "center", justifyContent: "center",
-    width: "100%",
+    flexDirection: "row", alignItems: "center", gap: 14,
+    backgroundColor: "#51121A", borderRadius: 24, minHeight: 84,
+    paddingVertical: 12, paddingLeft: 14, paddingRight: 18,
+    shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
-  navButtonText: { fontSize: 26, fontWeight: "800", color: "#fff" },
-    sosButton: {
-    marginTop: 32,
-    backgroundColor: "#C62828",
-    borderRadius: 20,
-    minHeight: 84,
-    paddingHorizontal: 32,
-    alignItems: "center",
-    justifyContent: "center",
+  navIcon: {
+    width: 58, height: 58, borderRadius: 29, backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center", justifyContent: "center",
   },
-  sosButtonText: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: "#fff",
+  navIconText: { fontSize: 30 },
+  navButtonText: { flex: 1, fontSize: 24, fontWeight: "800", color: "#FFFFFF" },
+  chevron: { fontSize: 40, fontWeight: "700", color: "#FFFFFF", marginTop: -4 },
+
+  lockButton: { alignSelf: "center", paddingVertical: 20, paddingHorizontal: 24, marginTop: 8 },
+  lock: { fontSize: 16, color: BROWN, opacity: 0.75, textDecorationLine: "underline" },
+
+  sosBar: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, backgroundColor: "#BDD7DE" },
+  sosButton: {
+    backgroundColor: "#C62828", borderRadius: 24, minHeight: 78,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 24,
+    shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
   },
-  lock: { marginTop: 40, fontSize: 14, color: "#583722", opacity: 0.6 },
+  sosButtonText: { fontSize: 30, fontWeight: "800", color: "#FFFFFF" },
 });
