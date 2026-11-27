@@ -70,7 +70,7 @@ export function AlertsCard({ alerts, onResolve, onWithPatient }: { alerts: Alert
               <Text style={styles.alertText}>{a.message}</Text>
               <Text style={styles.muted}>{timeAgo(a.raisedAt)}</Text>
             </View>
-             <View style={{ gap: 6 }}>
+            <View style={{ gap: 6 }}>
               {a.type === "away_from_zone" && onWithPatient ? <Button title="I'm with them" small onPress={() => onWithPatient(a)} /> : null}
               <Button title="Resolve" small variant="secondary" onPress={() => onResolve(a.id)} />
             </View>

@@ -5,11 +5,13 @@ import { api, ApiError } from "./api";
 import { loadDevice } from "./patientDevice";
 
 // Runs on the PATIENT'S phone. It only reports the phone's position to the server.
-// The server decides whether the patient is outside the safe area.
-// "background" mode needs a development build; in Expo Go it falls back to "foreground".
+// The server decides whether the patient is outside the safe area; the safe area's coordinates never reach this phone.
+//
+// Needs a development build for "background" mode (Expo Go cannot track in the background).
+// In Expo Go it falls back to "foreground" mode: it reports only while the patient's app is open.
 
 const TASK = "nestcare-patient-location";
-const MIN_GAP_MS = 20_000;
+const MIN_GAP_MS = 20_000; // never report more often than this
 
 export type TrackingMode = "background" | "foreground" | "denied" | "off";
 
@@ -39,6 +41,7 @@ async function sendPing(loc: Location.LocationObject): Promise<void> {
     if (res.tracking === false) await stopTracking(); // the family switched tracking off
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) await stopTracking(); // pairing was removed
+    // any other problem (no network...): the next report will try again
   }
 }
 
@@ -101,6 +104,7 @@ export async function startTracking(): Promise<TrackingMode> {
       );
     }
 
+    // report once right away, so the family sees a position without waiting
     Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).then(sendPing).catch(() => {});
     return mode;
   } catch {
@@ -108,6 +112,7 @@ export async function startTracking(): Promise<TrackingMode> {
   }
 }
 
+// Called whenever the patient's app learns whether tracking is switched on
 export async function syncTracking(enabled: boolean): Promise<TrackingMode> {
   if (!enabled) {
     await stopTracking();

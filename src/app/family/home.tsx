@@ -5,14 +5,13 @@ import { Banner, Button, Card, colors } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { timeAgo } from "@/lib/format";
-import { registerForPush } from "@/lib/push";
 import { confirmAction, notify } from "@/lib/notify";
+import { registerForPush } from "@/lib/push";
 import { AlertItem, DashboardData, PatientSummary, Settings } from "@/lib/types";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
 
 export default function FamilyHome() {
   const router = useRouter();
@@ -67,8 +66,10 @@ export default function FamilyHome() {
       refresh();
     }, [refresh])
   );
+
+  // ask for notification permission once after login, so away alerts reach this phone
   useEffect(() => {
-    registerForPush(); // asks for notification permission once, so away alerts reach this phone
+    registerForPush();
   }, []);
 
   const selectPatient = async (id: string) => {
@@ -95,7 +96,9 @@ export default function FamilyHome() {
 
   const resolveAlert = (alertId: string) =>
     act(() => api(`/api/patients/${selected!.id}/alerts/${alertId}/resolve`, { body: {} }));
-const withPatient = async (alert: AlertItem) => {
+
+  // "I'm with them": dismisses the away alert and tells the other family members
+  const withPatient = async (alert: AlertItem) => {
     const eventId = alert.ref?.startsWith("wander:") ? alert.ref.slice(7) : null;
     if (!eventId || !selected) return;
     const ok = await confirmAction(
@@ -112,6 +115,7 @@ const withPatient = async (alert: AlertItem) => {
     }
     await loadDashboard(selected.id);
   };
+
   const markTaken = (reminderId: string) =>
     act(() => api(`/api/patients/${selected!.id}/reminders/${reminderId}`, { method: "PATCH", body: { status: "taken" } }));
 
@@ -222,6 +226,15 @@ const withPatient = async (alert: AlertItem) => {
             ) : null}
 
             <OverviewCard patient={selected} data={dash} />
+
+            <View style={{ marginBottom: 12 }}>
+              <Button
+                title="📍 Location"
+                variant="secondary"
+                onPress={() => router.push({ pathname: "/family/location", params: { patientId: selected.id } })}
+              />
+            </View>
+
             <AlertsCard alerts={dash.alerts.unresolved} onResolve={resolveAlert} onWithPatient={withPatient} />
 
             <Card>
@@ -258,11 +271,11 @@ const withPatient = async (alert: AlertItem) => {
                   small variant="secondary"
                   onPress={() => router.push({ pathname: "/family/schedules", params: { patientId: selected.id } })}
                 />
-                <Button title="📍 Location"
-                small
-                variant="secondary"
-                onPress={() => router.push({ 
-                  pathname: "/family/location", params: { patientId: selected.id } })}
+                <Button
+                  title="📍 Location"
+                  small
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: "/family/location", params: { patientId: selected.id } })}
                 />
                  <Button
                   title="🚨 Safety"

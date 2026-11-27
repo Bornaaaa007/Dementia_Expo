@@ -1,7 +1,8 @@
 import { colors } from "@/components/ui";
 import { StyleSheet, Text, View } from "react-native";
 
-// The safe area as a circle, the patient as a dot. No map tiles, no extra packages.
+// A simple "radar" picture: the safe area as a circle, the patient as a dot, so you can see
+// at a glance whether they are inside and in which direction they are. No map tiles, no extra packages.
 // east / north = how far the patient is from the centre of the safe area, in metres.
 export function ZoneRadar({
   radiusM, east, north, where, label,
@@ -11,7 +12,7 @@ export function ZoneRadar({
   const SIZE = 240;
   const HALF = SIZE / 2;
   const distance = Math.hypot(east, north);
-  const reach = Math.max(radiusM * 1.3, distance * 1.15, 1);
+  const reach = Math.max(radiusM * 1.3, distance * 1.15, 1); // metres that fit between the centre and the edge
   const scale = (HALF - 18) / reach;
   const zonePx = radiusM * scale;
   const dotX = HALF + east * scale;

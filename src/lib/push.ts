@@ -2,7 +2,8 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 import { Platform } from "react-native";
 import { api } from "./api";
 
-// Push notifications for FAMILY phones. Not available in Expo Go or on web: everything here quietly does nothing there.
+// Push notifications for FAMILY phones ("Grandma is away from Home", "Rahim is with her and she's safe").
+// They need a development build or a store build: Expo Go (and the web) cannot receive them, so everything here quietly does nothing there.
 const unsupported = Platform.OS === "web" || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
 type NotificationsModule = typeof import("expo-notifications");
@@ -12,6 +13,7 @@ async function loadNotifications(): Promise<NotificationsModule | null> {
   if (unsupported) return null;
   if (!cached) {
     cached = await import("expo-notifications");
+    // show the notification even while the app is open
     cached.setNotificationHandler({
       handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
     });
@@ -21,6 +23,7 @@ async function loadNotifications(): Promise<NotificationsModule | null> {
 
 let registeredToken: string | null = null;
 
+// Asks permission (first time only) and tells the server where to deliver notifications for this login.
 export async function registerForPush(): Promise<void> {
   try {
     const N = await loadNotifications();
@@ -43,7 +46,7 @@ export async function registerForPush(): Promise<void> {
   }
 }
 
-// Call BEFORE signing out (it needs the login)
+// Call BEFORE signing out (it needs the login), so this phone stops getting that account's alerts.
 export async function unregisterPush(): Promise<void> {
   const token = registeredToken;
   registeredToken = null;
@@ -53,6 +56,7 @@ export async function unregisterPush(): Promise<void> {
   } catch {}
 }
 
+// Calls onTap(data) when the user taps a notification. Returns a function that stops listening.
 export function listenForNotificationTaps(onTap: (data: Record<string, unknown>) => void): () => void {
   let cancelled = false;
   let remove: (() => void) | null = null;

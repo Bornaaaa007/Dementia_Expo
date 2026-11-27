@@ -21,7 +21,7 @@ export interface ActivityItem {
 export interface AlertItem {
   id: string; type: string; severity: "info" | "warning" | "critical";
   message: string; raisedAt: string;
-  ref?: string | null;
+  ref?: string | null; // e.g. "wander:<eventId>" for an away-from-safe-area alert
 }
 
 export interface DashboardData {
@@ -124,7 +124,8 @@ export interface SafetyConfig {
 
 export interface PatientSafety extends SafetyConfig {
   contacts: TrustedContact[];
-  trackingEnabled?: boolean;
+  trackingEnabled?: boolean; // should this phone report its position?
+  hasHome?: boolean;         // has a safe area been set? (so "Take me home" can be offered)
 }
 
 export interface SosEvent {
@@ -140,16 +141,19 @@ export interface SosEvent {
   resolvedAt: string | null;
   notifiedCount: number;
 }
+
+// ── Live location + away-from-safe-area alerts ───────────────────────────────
 export interface SafeZone {
   label: string; lat: number; lng: number; radiusM: number;
 }
 
 export interface PatientPosition {
   lat: number; lng: number; accuracy: number | null; recordedAt: string;
-  stale: boolean;
-  distanceM: number | null;
+  stale: boolean;                          // no report for a while: this is the last known position
+  distanceM: number | null;                // from the centre of the safe area
   where: "inside" | "outside" | "unknown";
 }
+
 export interface WanderEvent {
   id: string;
   status: "active" | "safe" | "returned" | "ended";
@@ -162,8 +166,9 @@ export interface WanderEvent {
   safeAt: string | null;
   safeNote: string;
   endedAt: string | null;
-  safeUntil: string | null;
+  safeUntil: string | null;                // when the family is alerted again if the patient is still away
 }
+
 export interface LocationData {
   canManage: boolean;
   patientName: string;

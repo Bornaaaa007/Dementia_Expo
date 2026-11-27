@@ -2,12 +2,12 @@ import { Button, Card, Pill, SectionTitle, colors } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { confirmAction, notify } from "@/lib/notify";
+import { unregisterPush } from "@/lib/push";
 import { PatientSummary, Settings } from "@/lib/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { unregisterPush } from "@/lib/push";
 
 const STALE_OPTIONS = [6, 12, 24, 48, 72];
 

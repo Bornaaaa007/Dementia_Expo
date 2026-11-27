@@ -9,7 +9,7 @@ import { PatientSafety } from "@/lib/types";
 
 function getTimeInfo(hour: number) {
   if (hour >= 5 && hour < 11)  return { greeting: "Good Morning",   icon: "🌅", label: "Morning", tint: "#FFF1CC" };
-  if (hour >= 11 && hour < 17) return { greeting: "Good Afternoon", icon: "☀️", label: "Daytime", tint: "#FFF8DC" };
+  if (hour >= 11 && hour < 17) return { greeting: "Good Afternoon,", icon: "☀️", label: "Daytime", tint: "#FFF8DC" };
   if (hour >= 17 && hour < 20) return { greeting: "Good Evening",   icon: "🌇", label: "Evening", tint: "#FFE0CC" };
   return                               { greeting: "Good Night",     icon: "🌙", label: "Night",   tint: "#DCE3F5" };
 }

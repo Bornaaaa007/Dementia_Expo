@@ -35,16 +35,18 @@
       ],
       "expo-secure-store",
       [
-  "expo-location",
-  {
-    "locationAlwaysAndWhenInUsePermission": "NestCare shares this phone's position with the family so they can keep the patient safe.",
-    "isAndroidBackgroundLocationEnabled": true,
-    "isAndroidForegroundServiceEnabled": true,
-    "isIosBackgroundLocationEnabled": true
-  }
-],
-["expo-notifications", { "color": "#51121A" }],
-      "expo-image"
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "NestCare shares this phone's position with the family so they can keep the patient safe.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        { "color": "#51121A" }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -124,7 +124,11 @@ export default function PatientSos() {
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace("/patient/login"));
 
-  const locationLine = safety.shareLocationOnSos ? "📍 Your location will be shared with your family" : "📍 Your location is not shared";
+  const locationLine = safety.trackingEnabled
+    ? "📍 Your family can see where you are"
+    : safety.shareLocationOnSos
+      ? "📍 Your location will be shared with your family"
+      : "📍 Your location is not shared";
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>

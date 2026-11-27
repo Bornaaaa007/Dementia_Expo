@@ -31,7 +31,7 @@ export default function FamilyLocation() {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
 
-  // safe-area form (owner only). "dirty" stops the refresh from overwriting what is being typed.
+  // safe-area form (owner only). "dirty" stops the 15-second refresh from overwriting what is being typed.
   const [label, setLabel] = useState("Home");
   const [radius, setRadius] = useState(150);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -51,7 +51,7 @@ export default function FamilyLocation() {
     }
   }, [patientId]);
 
-  // reload when shown, then every 15 seconds
+  // reload when shown, then every 15 seconds so a new alert or a new position appears without pulling to refresh
   useFocusEffect(
     useCallback(() => {
       load();
@@ -83,7 +83,7 @@ export default function FamilyLocation() {
       await api(`${base}/events/${ev.id}/safe`, { body: { note: note.trim() } });
       setNote("");
     } catch (e) {
-      notify("Couldn't send", errorMessage(e));
+      notify("Couldn't send", errorMessage(e)); // e.g. "Rahim already confirmed that Grandma is safe"
     } finally {
       setBusy(null);
       load();
@@ -171,7 +171,7 @@ export default function FamilyLocation() {
           ) : null}
           {!data && !error ? <ActivityIndicator style={{ marginTop: 30 }} color={colors.maroon} /> : null}
 
-          {/* Away from the safe area, nobody has said they are with them */}
+          {/* ── Away from the safe area, nobody has said they are with them ── */}
           {active && active.status === "active" ? (
             <Banner
               tone="danger"
@@ -194,7 +194,7 @@ export default function FamilyLocation() {
             </Banner>
           ) : null}
 
-          {/* A family member said they are together */}
+          {/* ── A family member said they are together ── */}
           {active && active.status === "safe" ? (
             <Banner
               tone="good"
