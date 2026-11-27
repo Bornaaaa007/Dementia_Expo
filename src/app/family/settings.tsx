@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { unregisterPush } from "@/lib/push";
 
 const STALE_OPTIONS = [6, 12, 24, 48, 72];
 
@@ -105,6 +106,7 @@ export default function FamilySettings() {
   };
 
   const logout = async () => {
+    await unregisterPush(); // needs the login, so before signing out
     await authClient.signOut();
     router.replace("/");
   };
@@ -141,6 +143,7 @@ export default function FamilySettings() {
           <Row label="Missed medication alerts" value={settings.notifyMissedMeds} onChange={(v) => update({ notifyMissedMeds: v })} />
           <Row label="Low mood alerts" value={settings.notifyMoodDrops} onChange={(v) => update({ notifyMoodDrops: v })} />
           <Row label="Inactivity alerts" value={settings.notifyInactivity} onChange={(v) => update({ notifyInactivity: v })} />
+          <Row label="Away-from-safe-area alerts (location)" value={settings.notifyLocationAlerts} onChange={(v) => update({ notifyLocationAlerts: v })} />
           <Text style={[styles.label, { marginTop: 14 }]}>Treat information as out of date after</Text>
           <View style={styles.options}>
             {STALE_OPTIONS.map((h) => (

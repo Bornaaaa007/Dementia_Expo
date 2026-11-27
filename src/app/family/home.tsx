@@ -5,12 +5,14 @@ import { Banner, Button, Card, colors } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { timeAgo } from "@/lib/format";
-import { notify } from "@/lib/notify";
-import { DashboardData, PatientSummary, Settings } from "@/lib/types";
+import { registerForPush } from "@/lib/push";
+import { confirmAction, notify } from "@/lib/notify";
+import { AlertItem, DashboardData, PatientSummary, Settings } from "@/lib/types";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
 
 export default function FamilyHome() {
   const router = useRouter();
@@ -65,6 +67,9 @@ export default function FamilyHome() {
       refresh();
     }, [refresh])
   );
+  useEffect(() => {
+    registerForPush(); // asks for notification permission once, so away alerts reach this phone
+  }, []);
 
   const selectPatient = async (id: string) => {
     selectedRef.current = id;
@@ -90,7 +95,23 @@ export default function FamilyHome() {
 
   const resolveAlert = (alertId: string) =>
     act(() => api(`/api/patients/${selected!.id}/alerts/${alertId}/resolve`, { body: {} }));
-
+const withPatient = async (alert: AlertItem) => {
+    const eventId = alert.ref?.startsWith("wander:") ? alert.ref.slice(7) : null;
+    if (!eventId || !selected) return;
+    const ok = await confirmAction(
+      `Is ${selected.name} with you?`,
+      `This tells the other family members that ${selected.name} is with you and safe, and dismisses the alert.`,
+      "Yes, notify family",
+      false
+    );
+    if (!ok) return;
+    try {
+      await api(`/api/patients/${selected.id}/location/events/${eventId}/safe`, { body: {} });
+    } catch (e) {
+      notify("Couldn't send", errorMessage(e));
+    }
+    await loadDashboard(selected.id);
+  };
   const markTaken = (reminderId: string) =>
     act(() => api(`/api/patients/${selected!.id}/reminders/${reminderId}`, { method: "PATCH", body: { status: "taken" } }));
 
@@ -201,7 +222,7 @@ export default function FamilyHome() {
             ) : null}
 
             <OverviewCard patient={selected} data={dash} />
-            <AlertsCard alerts={dash.alerts.unresolved} onResolve={resolveAlert} />
+            <AlertsCard alerts={dash.alerts.unresolved} onResolve={resolveAlert} onWithPatient={withPatient} />
 
             <Card>
               <Text style={styles.cardTitle}>Quick actions</Text>
@@ -236,6 +257,12 @@ export default function FamilyHome() {
                   title="💊 Medicines"
                   small variant="secondary"
                   onPress={() => router.push({ pathname: "/family/schedules", params: { patientId: selected.id } })}
+                />
+                <Button title="📍 Location"
+                small
+                variant="secondary"
+                onPress={() => router.push({ 
+                  pathname: "/family/location", params: { patientId: selected.id } })}
                 />
                  <Button
                   title="🚨 Safety"

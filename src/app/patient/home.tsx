@@ -4,6 +4,8 @@ import { useRouter } from "expo-router";
 import { ReactNode, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { syncTracking, TrackingMode } from "@/lib/locationTracking";
+import { PatientSafety } from "@/lib/types";
 
 function getTimeInfo(hour: number) {
   if (hour >= 5 && hour < 11)  return { greeting: "Good Morning",   icon: "🌅", label: "Morning", tint: "#FFF1CC" };
@@ -19,6 +21,7 @@ export default function PatientHome() {
   const router = useRouter();
   const [now, setNow]   = useState(new Date());
   const [name, setName] = useState("");
+  const [tracking, setTracking] = useState<TrackingMode>("off");
 
   useEffect(() => {
     (async () => {
@@ -41,6 +44,14 @@ export default function PatientHome() {
   }, [router]);
 
   useEffect(() => {
+    (async () => {
+      const device = await loadDevice();
+      if (!device) return;
+      try {
+        const safety = await api<PatientSafety>("/api/patient-device/safety", { deviceToken: device.token });
+        setTracking(await syncTracking(!!safety.trackingEnabled));
+      } catch {}
+    })();
     const timer = setInterval(() => setNow(new Date()), 30000);
     return () => clearInterval(timer);
   }, []);
@@ -77,6 +88,9 @@ export default function PatientHome() {
           <Text style={styles.dayName}>{dayName}</Text>
           <Text style={styles.fullDate}>{monthName} {dateNum}, {year}</Text>
         </View>
+        {tracking === "background" || tracking === "foreground" ? (
+          <Text style={styles.trackingNote}>📍 Your family can see where you are, to keep you safe.</Text>
+        ) : null}
 
         {/* ── Buttons ───────────────────────────────────────────── */}
         <Section title="Today">
@@ -166,6 +180,7 @@ const styles = StyleSheet.create({
   greeting: { fontSize: 30, fontWeight: "700", color: BROWN, textAlign: "center" },
   name: { fontSize: 40, fontWeight: "800", color: BROWN, textAlign: "center", marginTop: 2 },
   periodLabel: { fontSize: 20, color: BROWN, opacity: 0.8, marginTop: 4, marginBottom: 18 },
+  trackingNote: { fontSize: 16, color: BROWN, textAlign: "center", marginTop: 12 },
 
   timeBox: {
     backgroundColor: "#FFFFFF", borderRadius: 24, paddingVertical: 18, paddingHorizontal: 32,

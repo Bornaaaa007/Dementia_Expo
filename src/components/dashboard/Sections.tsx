@@ -54,7 +54,7 @@ function Tile({ label, value }: { label: string; value: string }) {
 // ---------------- Alerts ----------------
 const severityTone: Record<AlertItem["severity"], Tone> = { critical: "danger", warning: "warn", info: "info" };
 
-export function AlertsCard({ alerts, onResolve }: { alerts: AlertItem[]; onResolve: (id: string) => void }) {
+export function AlertsCard({ alerts, onResolve, onWithPatient }: { alerts: AlertItem[]; onResolve: (id: string) => void; onWithPatient?: (alert: AlertItem) => void }) {
   return (
     <Card>
       <SectionTitle right={alerts.length ? <Pill label={`${alerts.length} unresolved`} tone={alerts.some((a) => a.severity === "critical") ? "danger" : "warn"} /> : undefined}>
@@ -70,7 +70,10 @@ export function AlertsCard({ alerts, onResolve }: { alerts: AlertItem[]; onResol
               <Text style={styles.alertText}>{a.message}</Text>
               <Text style={styles.muted}>{timeAgo(a.raisedAt)}</Text>
             </View>
-            <Button title="Resolve" small variant="secondary" onPress={() => onResolve(a.id)} />
+             <View style={{ gap: 6 }}>
+              {a.type === "away_from_zone" && onWithPatient ? <Button title="I'm with them" small onPress={() => onWithPatient(a)} /> : null}
+              <Button title="Resolve" small variant="secondary" onPress={() => onResolve(a.id)} />
+            </View>
           </View>
         ))
       )}

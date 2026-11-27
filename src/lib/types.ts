@@ -21,6 +21,7 @@ export interface ActivityItem {
 export interface AlertItem {
   id: string; type: string; severity: "info" | "warning" | "critical";
   message: string; raisedAt: string;
+  ref?: string | null;
 }
 
 export interface DashboardData {
@@ -37,7 +38,7 @@ export interface DashboardData {
 
 export interface Settings {
   staleAfterHours: number; notifyMissedMeds: boolean; notifyMoodDrops: boolean;
-  notifyInactivity: boolean; lastPatientId: string | null;
+  notifyInactivity: boolean; notifyLocationAlerts: boolean; lastPatientId: string | null;
 }
 
 export interface Memory {
@@ -123,6 +124,7 @@ export interface SafetyConfig {
 
 export interface PatientSafety extends SafetyConfig {
   contacts: TrustedContact[];
+  trackingEnabled?: boolean;
 }
 
 export interface SosEvent {
@@ -137,4 +139,37 @@ export interface SosEvent {
   cancelledAt: string | null;
   resolvedAt: string | null;
   notifiedCount: number;
+}
+export interface SafeZone {
+  label: string; lat: number; lng: number; radiusM: number;
+}
+
+export interface PatientPosition {
+  lat: number; lng: number; accuracy: number | null; recordedAt: string;
+  stale: boolean;
+  distanceM: number | null;
+  where: "inside" | "outside" | "unknown";
+}
+export interface WanderEvent {
+  id: string;
+  status: "active" | "safe" | "returned" | "ended";
+  zoneLabel: string;
+  startedAt: string;
+  lastSeenAt: string | null;
+  lastLocation: { lat: number; lng: number } | null;
+  maxDistanceM: number;
+  safeByName: string | null;
+  safeAt: string | null;
+  safeNote: string;
+  endedAt: string | null;
+  safeUntil: string | null;
+}
+export interface LocationData {
+  canManage: boolean;
+  patientName: string;
+  trackingEnabled: boolean;
+  safeZone: SafeZone | null;
+  location: PatientPosition | null;
+  activeEvent: WanderEvent | null;
+  events: WanderEvent[];
 }
