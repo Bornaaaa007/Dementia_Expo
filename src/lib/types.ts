@@ -178,3 +178,23 @@ export interface LocationData {
   activeEvent: WanderEvent | null;
   events: WanderEvent[];
 }
+
+// ── Memory quiz ──────────────────────────────────────────────────────────────
+export interface QuizQuestion {
+  memoryId: string; kind: "name" | "relationship"; prompt: string; photoUrl: string;
+  options: string[]; answer: string; name: string; relationship: string; story: string;
+}
+export interface QuizToday { available: boolean; completedToday: boolean; questions: QuizQuestion[] }
+
+export type QuizTrend = "up" | "down" | "steady" | "unknown";
+export interface QuizPerson {
+  memoryId: string; name: string; relationship: string; photoUrl: string | null;
+  answered: number; correct: number; percent: number | null; trend: QuizTrend;
+  status: "strong" | "learning" | "needs_help" | "new"; lastAskedAt: string | null;
+}
+export interface QuizStats {
+  daysPlayed: number; totalAnswered: number;
+  overall: { percent: number | null; recentPercent: number | null; previousPercent: number | null; trend: QuizTrend };
+  daily: { date: string; answered: number; percent: number | null }[];
+  people: QuizPerson[]; missingPhotoCount: number;
+}

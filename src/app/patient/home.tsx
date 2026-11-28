@@ -1,11 +1,12 @@
 import { api, ApiError } from "@/lib/api";
 import { clearDevice, getFaceSession, loadDevice, setFaceSession } from "@/lib/patientDevice";
+import { patientApi } from "@/lib/patientApi";
 import { useRouter } from "expo-router";
 import { ReactNode, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { syncTracking, TrackingMode } from "@/lib/locationTracking";
-import { PatientSafety } from "@/lib/types";
+import { PatientSafety, QuizToday } from "@/lib/types";
 
 function getTimeInfo(hour: number) {
   if (hour >= 5 && hour < 11)  return { greeting: "Good Morning",   icon: "🌅", label: "Morning", tint: "#FFF1CC" };
@@ -22,6 +23,8 @@ export default function PatientHome() {
   const [now, setNow]   = useState(new Date());
   const [name, setName] = useState("");
   const [tracking, setTracking] = useState<TrackingMode>("off");
+  const [quiz, setQuiz] = useState<{ available: boolean; completedToday: boolean } | null>(null);
+  const [quizPrompt, setQuizPrompt] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -42,6 +45,17 @@ export default function PatientHome() {
       }
     })();
   }, [router]);
+
+  // Daily quiz: is one available, and has it been done today? (status only, no photos are downloaded)
+  useEffect(() => {
+    (async () => {
+      try {
+        const q = await patientApi<QuizToday>(`/api/patient-device/quiz?status=1&tz=${new Date().getTimezoneOffset()}`);
+        setQuiz({ available: q.available, completedToday: q.completedToday });
+        if (q.available && !q.completedToday) setQuizPrompt(true); // pops up until today's quiz is done
+      } catch {}
+    })();
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -94,6 +108,14 @@ export default function PatientHome() {
 
         {/* ── Buttons ───────────────────────────────────────────── */}
         <Section title="Today">
+          {quiz?.available ? (
+            <NavButton
+              icon="🧠"
+              label={quiz.completedToday ? "Daily quiz ✓ done" : "Daily quiz"}
+              route="/patient/quiz"
+              color={quiz.completedToday ? "#6B7B6F" : "#1F6F8B"}
+            />
+          ) : null}
           <NavButton icon="💊" label="Today's medicine" route="/patient/today" color="#2E6F5E" />
           <NavButton icon="🐶" label="Say hello to Buddy" route="/patient/checkin" color="#B26A00" />
         </Section>
@@ -130,6 +152,27 @@ export default function PatientHome() {
           <Text style={styles.sosButtonText}>🆘  I need help</Text>
         </TouchableOpacity>
       </View>
+
+      {/* ── Daily quiz pop-up ───────────────────────────────────── */}
+      <Modal visible={quizPrompt} transparent animationType="fade" onRequestClose={() => setQuizPrompt(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalIcon}>🧠</Text>
+            <Text style={styles.modalTitle}>Ready for today's quiz?</Text>
+            <Text style={styles.modalText}>A few friendly questions about the people you love.</Text>
+            <TouchableOpacity
+              style={styles.modalPrimary}
+              accessibilityRole="button"
+              onPress={() => { setQuizPrompt(false); router.push("/patient/quiz"); }}
+            >
+              <Text style={styles.modalPrimaryText}>Let's go</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.modalLater} accessibilityRole="button" onPress={() => setQuizPrompt(false)}>
+              <Text style={styles.modalLaterText}>Maybe later</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -221,4 +264,14 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   sosButtonText: { fontSize: 30, fontWeight: "800", color: "#FFFFFF" },
+
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", padding: 24 },
+  modalCard: { backgroundColor: "#fff", borderRadius: 28, padding: 24, width: "100%", alignItems: "center", gap: 12, borderWidth: 2, borderColor: BROWN },
+  modalIcon: { fontSize: 64 },
+  modalTitle: { fontSize: 30, fontWeight: "800", color: BROWN, textAlign: "center" },
+  modalText: { fontSize: 22, color: BROWN, textAlign: "center", lineHeight: 30 },
+  modalPrimary: { backgroundColor: "#1F6F8B", borderRadius: 20, minHeight: 72, alignSelf: "stretch", alignItems: "center", justifyContent: "center", marginTop: 8 },
+  modalPrimaryText: { fontSize: 28, fontWeight: "800", color: "#fff" },
+  modalLater: { paddingVertical: 14, paddingHorizontal: 20 },
+  modalLaterText: { fontSize: 20, color: BROWN, textDecorationLine: "underline" },
 });

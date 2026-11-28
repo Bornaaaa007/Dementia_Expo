@@ -250,6 +250,12 @@ export default function FamilyHome() {
                   onPress={() => router.push({ pathname: "/family/memories", params: { patientId: selected.id } })}
                 />
                 <Button
+  title="🧠 Memory quiz"
+  small
+  variant="secondary"
+  onPress={() => router.push({ pathname: "/family/quiz", params: { patientId: selected.id } })}
+/>
+                <Button
                   title="✉️ Messages"
                   small variant="secondary"
                   onPress={() => router.push({ pathname: "/family/messages", params: { patientId: selected.id } })}
