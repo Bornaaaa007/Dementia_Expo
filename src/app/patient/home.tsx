@@ -117,6 +117,7 @@ export default function PatientHome() {
             />
           ) : null}
           <NavButton icon="💊" label="Today's medicine" route="/patient/today" color="#2E6F5E" />
+          <NavButton icon="⏰" label="Daily reminders" route="/patient/reminders" color="#8A5A00" />
           <NavButton icon="🐶" label="Say hello to Buddy" route="/patient/checkin" color="#B26A00" />
         </Section>
 
